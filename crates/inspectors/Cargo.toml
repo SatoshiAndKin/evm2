@@ -21,7 +21,8 @@ alloy-rpc-types-eth.workspace = true
 alloy-rpc-types-trace.workspace = true
 alloy-sol-types.workspace = true
 alloy-primitives = { workspace = true, features = ["map"] }
-evm2.workspace = true
+# Share the published EVM types with downstream crates that use those types.
+evm2 = { version = "1.0.0", default-features = false }
 
 anstyle = { workspace = true, optional = true }
 colorchoice.workspace = true
@@ -45,7 +46,7 @@ alloy-trie = { workspace = true, features = ["account-ext"], optional = true }
 [dev-dependencies]
 alloy-consensus = { workspace = true, features = ["k256"] }
 alloy-hardforks.workspace = true
-evm2 = { workspace = true, features = ["block"] }
+evm2 = { version = "1.0.0", default-features = false, features = ["block"] }
 rand = { workspace = true, features = ["std"] }
 rmp-serde.workspace = true
 snapbox = { workspace = true, features = ["term-svg"] }
