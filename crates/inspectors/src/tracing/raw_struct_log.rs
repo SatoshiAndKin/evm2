@@ -1082,7 +1082,13 @@ const DIGIT_PAIRS: &[u8; 200] = b"\
 /// Returns the JSON string of the error a struct log reports for a step that halted with `status`.
 #[cold]
 fn error_json(status: InstrStop) -> Option<String> {
-    serde_json::to_string(&format!("{:?}", Some(status))).ok()
+    let text = format!("{:?}", Some(status));
+
+    #[cfg(feature = "sonic-rs")]
+    return sonic_rs::to_string(&text).ok();
+
+    #[cfg(not(feature = "sonic-rs"))]
+    serde_json::to_string(&text).ok()
 }
 
 /// Writes the quoted `0x` prefixed hex of `word` without leading zeros at the start of `dst`,
@@ -1130,6 +1136,15 @@ mod tests {
     use crate::tracing::utils::convert_memory;
     use alloc::string::ToString;
     use rand::{RngExt, SeedableRng, rngs::StdRng};
+
+    #[test]
+    fn fault_text_keeps_geth_struct_log_encoding() {
+        assert_eq!(error_json(InstrStop::OutOfGas).as_deref(), Some(r#""Some(OutOfGas)""#));
+        assert_eq!(
+            error_json(InstrStop::CreateContractStartingWithEF).as_deref(),
+            Some(r#""Some(CreateContractStartingWithEF)""#),
+        );
+    }
 
     #[test]
     fn patches_are_inserted_in_the_order_of_their_offsets() {
