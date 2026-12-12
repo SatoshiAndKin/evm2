@@ -87,6 +87,9 @@ macro_rules! call_tracer_hook {
     };
 }
 
+mod json;
+pub use json::{TracerConfigError, decode_tracer_config};
+
 mod mux;
 pub use mux::{Error as MuxError, MuxInspector};
 

@@ -28,7 +28,7 @@ colorchoice.workspace = true
 thiserror.workspace = true
 
 # serde
-serde = { workspace = true, optional = true, features = ["derive"] }
+serde = { workspace = true, features = ["alloc"] }
 serde_json = { workspace = true, features = ["alloc", "raw_value"] }
 
 # sonic-rs
@@ -69,7 +69,7 @@ std = [
     "alloy-trie?/std",
 ]
 serde = [
-    "dep:serde",
+    "serde/derive",
     "num-bigint?/serde",
     "alloy-primitives/serde",
     "alloy-consensus/serde",

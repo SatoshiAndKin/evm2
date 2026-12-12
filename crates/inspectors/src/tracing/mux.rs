@@ -1,3 +1,4 @@
+use super::{TracerConfigError, decode_tracer_config};
 use crate::tracing::{
     DebugInspector, DebugInspectorError, FourByteInspector, GethTraceBuilder, TraceLimits,
     TracingInspector, TracingInspectorConfig, TransactionContext, utils::transaction_info,
@@ -68,7 +69,8 @@ impl MuxInspector {
                     four_byte = Some(FourByteInspector::default());
                 }
                 GethDebugBuiltInTracerType::CallTracer => {
-                    let call_config = tracer_config.unwrap_or_default().into_call_config()?;
+                    let call_config: CallConfig =
+                        decode_tracer_config(&tracer_config.unwrap_or_default())?;
 
                     record_calls = true;
                     only_root &= call_config.only_top_call.unwrap_or_default();
@@ -77,8 +79,7 @@ impl MuxInspector {
                     configs.push((builtin, TraceConfig::Call(call_config)));
                 }
                 GethDebugBuiltInTracerType::PreStateTracer => {
-                    let prestate_config =
-                        tracer_config.unwrap_or_default().into_pre_state_config()?;
+                    let prestate_config = decode_tracer_config(&tracer_config.unwrap_or_default())?;
 
                     configs.push((builtin, TraceConfig::PreState(prestate_config)));
                 }
@@ -89,8 +90,7 @@ impl MuxInspector {
                     configs.push((builtin, TraceConfig::StateGas));
                 }
                 GethDebugBuiltInTracerType::FlatCallTracer => {
-                    let flatcall_config =
-                        tracer_config.unwrap_or_default().into_flat_call_config()?;
+                    let flatcall_config = decode_tracer_config(&tracer_config.unwrap_or_default())?;
 
                     record_calls = true;
                     only_root = false;
@@ -394,7 +394,7 @@ pub enum Error {
     UnsupportedTracerType(GethDebugTracerType),
     /// Error when deserializing the config
     #[error("error deserializing config: {0}")]
-    InvalidConfig(#[from] serde_json::Error),
+    InvalidConfig(#[from] TracerConfigError),
     /// Error from the inspector of a nested tracer
     #[error(transparent)]
     Child(#[from] Box<DebugInspectorError>),

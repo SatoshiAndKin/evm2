@@ -1,3 +1,4 @@
+use super::{TracerConfigError, decode_tracer_config};
 use crate::tracing::{
     Erc7562Inspector, FourByteInspector, GethTraceBuilder, KECCAK256_PREIMAGE_TRACER,
     Keccak256PreimageInspector, MuxInspector, RawDefaultFrame, RawStructLogInspector, TraceLimits,
@@ -9,7 +10,7 @@ use alloy_primitives::{Address, Log, U256};
 use alloy_rpc_types_trace::geth::{
     CallConfig, FlatCallConfig, FourByteFrame, GethDebugBuiltInTracerType, GethDebugTracerType,
     GethDebugTracingOptions, GethDefaultTracingOptions, GethTrace, NoopFrame, PreStateConfig,
-    StateGasTrace, erc7562::Erc7562Config, mux::MuxConfig,
+    StateGasTrace, mux::MuxConfig,
 };
 use evm2::{
     DatabaseError, EvmTypes, EvmTypesHost, Inspector, InspectorConfig, NoopInspector,
@@ -111,12 +112,12 @@ impl DebugInspector {
                         Self::FourByte(FourByteInspector::default())
                     }
                     GethDebugBuiltInTracerType::CallTracer => {
-                        let config = tracer_config.into_call_config()?;
+                        let config = decode_tracer_config(&tracer_config)?;
 
                         Self::call_tracer(config)
                     }
                     GethDebugBuiltInTracerType::PreStateTracer => {
-                        let config = tracer_config.into_pre_state_config()?;
+                        let config = decode_tracer_config(&tracer_config)?;
 
                         Self::PreStateTracer(
                             TracingInspector::for_rpc_root(
@@ -130,12 +131,12 @@ impl DebugInspector {
                         Self::StateGasTracer(NoopInspector::default())
                     }
                     GethDebugBuiltInTracerType::MuxTracer => {
-                        let config = tracer_config.into_mux_config()?;
+                        let config: MuxConfig = decode_tracer_config(&tracer_config)?;
 
                         Self::Mux(MuxInspector::try_from_config(config.clone())?, config)
                     }
                     GethDebugBuiltInTracerType::FlatCallTracer => {
-                        let flat_call_config = tracer_config.into_flat_call_config()?;
+                        let flat_call_config = decode_tracer_config(&tracer_config)?;
 
                         Self::FlatCallTracer(
                             TracingInspector::new(TracingInspectorConfig::default_parity()),
@@ -143,11 +144,7 @@ impl DebugInspector {
                         )
                     }
                     GethDebugBuiltInTracerType::Erc7562Tracer => {
-                        let config = if tracer_config.is_null() {
-                            Erc7562Config::default()
-                        } else {
-                            tracer_config.from_value()?
-                        };
+                        let config = decode_tracer_config(&tracer_config)?;
 
                         Self::Erc7562Tracer(Erc7562Inspector::new(config))
                     }
@@ -520,7 +517,7 @@ impl<T: EvmTypes> Inspector<T> for DebugInspector {
 pub enum DebugInspectorError {
     /// Invalid tracer configuration
     #[error("invalid tracer config: {0}")]
-    InvalidTracerConfig(#[from] serde_json::Error),
+    InvalidTracerConfig(#[from] TracerConfigError),
     /// Unsupported tracer
     #[error("unsupported tracer")]
     UnsupportedTracer,

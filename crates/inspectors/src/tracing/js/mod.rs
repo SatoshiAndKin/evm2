@@ -1010,9 +1010,17 @@ impl JsTracerObject {
         if let Some(setup_fn) = obj.get(js_string!("setup"), ctx)?.as_object()
             && setup_fn.is_callable()
         {
-            let config = match config {
-                serde_json::Value::Null => js_string!("{}"),
-                config => js_string!(config.to_string()),
+            let config = if config.is_null() {
+                js_string!("{}")
+            } else {
+                let json = super::json::to_string(config)
+                    .map_err(|error| {
+                        JsNativeError::error()
+                            .with_message(format!("failed to encode tracer config: {error}"))
+                    })
+                    .map_err(JsError::from)
+                    .map_err(JsInspectorError::SetupCallFailed)?;
+                js_string!(json)
             };
             setup_fn
                 .call(&(obj.clone().into()), &[config.into()], ctx)

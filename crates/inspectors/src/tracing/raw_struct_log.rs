@@ -1082,13 +1082,7 @@ const DIGIT_PAIRS: &[u8; 200] = b"\
 /// Returns the JSON string of the error a struct log reports for a step that halted with `status`.
 #[cold]
 fn error_json(status: InstrStop) -> Option<String> {
-    let text = format!("{:?}", Some(status));
-
-    #[cfg(feature = "sonic-rs")]
-    return sonic_rs::to_string(&text).ok();
-
-    #[cfg(not(feature = "sonic-rs"))]
-    serde_json::to_string(&text).ok()
+    super::json::to_string(&format!("{:?}", Some(status))).ok()
 }
 
 /// Writes the quoted `0x` prefixed hex of `word` without leading zeros at the start of `dst`,
