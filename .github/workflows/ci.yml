@@ -53,7 +53,7 @@ jobs:
       id-token: write
       contents: read
     strategy:
-      fail-fast: false
+      fail-fast: true
       matrix: ${{ fromJson(needs.matrices.outputs.test-matrix) }}
 
     steps:
@@ -201,7 +201,7 @@ jobs:
       id-token: write
       contents: read
     strategy:
-      fail-fast: false
+      fail-fast: true
       matrix:
         os: [ubuntu, macos]
         mode: [jit]
