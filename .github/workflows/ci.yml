@@ -138,7 +138,7 @@ jobs:
               --exclude evm2-jit-*
             )
           fi
-          cargo nextest --profile ci run "${package_flags[@]}" --no-fail-fast "${matrix_flags[@]}" "${extra_flags[@]}"
+          cargo nextest --profile ci run --fail-fast "${package_flags[@]}" "${matrix_flags[@]}" "${extra_flags[@]}"
       # Fetch on the protected host; cross containers do not inherit Aegis routing.
       - name: Fetch cross-test dependencies through Aegis
         if: ${{ matrix.command == 'cross-test' }}
@@ -157,7 +157,7 @@ jobs:
           if [[ -n "${INPUT_CXX}" ]]; then
             export CXX="${INPUT_CXX}"
           fi
-          cross test --offline --workspace --exclude evm2-eest --target "${INPUT_TARGET}" --no-fail-fast --lib --bins --tests "${matrix_flags[@]}"
+          cross test --offline --workspace --exclude evm2-eest --target "${INPUT_TARGET}" --lib --bins --tests "${matrix_flags[@]}"
       - name: wasm build
         if: ${{ matrix.command == 'build' }}
         shell: bash
@@ -181,7 +181,7 @@ jobs:
           RUSTFLAGS: ${{ matrix.rustflags }}
         run: |
           read -r -a matrix_flags <<< "$INPUT_FLAGS"
-          cargo test -p evm2 --target "${INPUT_TARGET}" --no-fail-fast --lib --tests "${matrix_flags[@]}"
+          cargo test -p evm2 --target "${INPUT_TARGET}" --lib --tests "${matrix_flags[@]}"
 
       - name: doctest
         if: ${{ matrix.kind == 'test' && !matrix.target }}
@@ -257,8 +257,8 @@ jobs:
         env:
           EVM2_COMPILED_EEST_SUBSET: ${{ matrix.subset }}
         run: |
-          cargo nextest --profile ci run -p evm2-eest --features jit --test eest \
-            --ignore-default-filter --no-fail-fast -E "${{ matrix.filter }}"
+          cargo nextest --profile ci run --fail-fast -p evm2-eest --features jit --test eest \
+            --ignore-default-filter -E "${{ matrix.filter }}"
 
   no-std:
     name: no_std ${{ matrix.target }}
