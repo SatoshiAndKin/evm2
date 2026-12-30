@@ -195,7 +195,7 @@ jobs:
 
   jit:
     name: jit ${{ matrix.os }} ${{ matrix.mode }}
-    runs-on: ${{ matrix.os == 'macos' && 'depot-macos-latest' || 'depot-ubuntu-latest-4' }}
+    runs-on: ${{ matrix.os == 'macos' && 'macos-15' || 'ubuntu-24.04' }}
     timeout-minutes: 120
     permissions:
       id-token: write
@@ -262,7 +262,7 @@ jobs:
 
   no-std:
     name: no_std ${{ matrix.target }}
-    runs-on: depot-ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
       id-token: write
@@ -291,7 +291,7 @@ jobs:
 
   feature-checks:
     name: features ${{ matrix.flags }}
-    runs-on: depot-ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
       id-token: write
@@ -327,7 +327,7 @@ jobs:
         run: cargo hack check --workspace --each-feature --skip nightly ${{ matrix.flags }}
 
   feature-propagation:
-    runs-on: depot-ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
       id-token: write
@@ -351,7 +351,7 @@ jobs:
       - run: zepter run check
 
   examples:
-    runs-on: depot-ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
       id-token: write
@@ -388,7 +388,7 @@ jobs:
       - uses: crate-ci/typos@276087d9a4f06398b3e04825487805e2d7375888 # v1.52.2
 
   clippy:
-    runs-on: depot-ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
       id-token: write
@@ -416,7 +416,7 @@ jobs:
           RUSTFLAGS: -Dwarnings
 
   docs:
-    runs-on: depot-ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
       id-token: write
