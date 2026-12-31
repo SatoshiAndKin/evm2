@@ -8,6 +8,10 @@ on:
 
 permissions: {}
 
+concurrency:
+  group: pr-ci-scan-github-actions.yml-${{ github.event_name }}-${{ github.event.pull_request.number || (github.event_name == 'push' && github.ref_type == 'branch' && github.run_attempt == '1' && github.ref) || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   scan:
     uses: tempoxyz/gh-actions/.github/workflows/scan-github-actions.yml@2ab28a31ae569be9f780c7675b684471060afa40 # 2026-10-09T21-43-19Z-2ab28a31
